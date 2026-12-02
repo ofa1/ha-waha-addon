@@ -25,6 +25,11 @@ send_text:
       required: false
       selector:
         boolean:
+    reply_to:
+      required: false
+      example: "false_120363000000000000@g.us_AAAAAAAAAAAAAAAAAAAA"
+      selector:
+        text:
 
 send_media:
   fields:
@@ -61,5 +66,10 @@ send_media:
     session:
       required: false
       example: default
+      selector:
+        text:
+    reply_to:
+      required: false
+      example: "false_120363000000000000@g.us_AAAAAAAAAAAAAAAAAAAA"
       selector:
         text:

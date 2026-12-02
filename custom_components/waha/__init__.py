@@ -23,6 +23,7 @@ from .const import (
     ATTR_FILENAME,
     ATTR_LINK_PREVIEW,
     ATTR_MIMETYPE,
+    ATTR_REPLY_TO,
     ATTR_SESSION,
     ATTR_TEXT,
     ATTR_URL,
@@ -44,6 +45,7 @@ _BASE_FIELDS = {
     vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
     vol.Required(ATTR_CHAT_ID): cv.string,
     vol.Optional(ATTR_SESSION): cv.string,
+    vol.Optional(ATTR_REPLY_TO): cv.string,
 }
 
 SEND_TEXT_SCHEMA = vol.Schema(
@@ -123,6 +125,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 chat_id=call.data[ATTR_CHAT_ID],
                 text=call.data[ATTR_TEXT],
                 link_preview=call.data.get(ATTR_LINK_PREVIEW),
+                reply_to=call.data.get(ATTR_REPLY_TO),
             )
         except WahaAuthError as err:
             raise HomeAssistantError(str(err)) from err
@@ -140,6 +143,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 mimetype=call.data.get(ATTR_MIMETYPE),
                 filename=call.data[ATTR_FILENAME],
                 caption=call.data.get(ATTR_CAPTION),
+                reply_to=call.data.get(ATTR_REPLY_TO),
             )
         except WahaAuthError as err:
             raise HomeAssistantError(str(err)) from err

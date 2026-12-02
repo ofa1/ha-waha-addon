@@ -80,6 +80,7 @@ def build_media_payload(
     mimetype: str | None,
     filename: str,
     caption: str | None = None,
+    reply_to: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
     """Build the (endpoint, body) pair for a media send.
 
@@ -102,6 +103,8 @@ def build_media_payload(
         payload["convert"] = True
     elif caption and caption.strip():
         payload["caption"] = caption
+    if reply_to and reply_to.strip():
+        payload["reply_to"] = reply_to.strip()
     return endpoint, payload
 
 
@@ -184,6 +187,7 @@ class WahaClient:
         chat_id: str,
         text: str,
         link_preview: bool | None = None,
+        reply_to: str | None = None,
     ) -> Any:
         """Send a text message."""
         payload: dict[str, Any] = {
@@ -193,6 +197,8 @@ class WahaClient:
         }
         if link_preview is not None:
             payload["linkPreview"] = link_preview
+        if reply_to and reply_to.strip():
+            payload["reply_to"] = reply_to.strip()
         _LOGGER.debug("Sending text to %s via session %s", chat_id, session)
         return await self._request("POST", f"/api/{TEXT_ENDPOINT}", json=payload)
 
@@ -205,6 +211,7 @@ class WahaClient:
         mimetype: str | None,
         filename: str,
         caption: str | None = None,
+        reply_to: str | None = None,
     ) -> Any:
         """Send a media message by URL, letting WAHA fetch the bytes."""
         endpoint, payload = build_media_payload(
@@ -214,6 +221,7 @@ class WahaClient:
             mimetype=mimetype,
             filename=filename,
             caption=caption,
+            reply_to=reply_to,
         )
         # The URL is not logged: callers embed credentials in it.
         _LOGGER.debug(

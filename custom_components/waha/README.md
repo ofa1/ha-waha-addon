@@ -60,6 +60,7 @@ Running WAHA elsewhere: use its hostname or IP and whatever port it listens on.
 | `text` | yes | |
 | `session` | no | defaults to the entry's session |
 | `link_preview` | no | whether WhatsApp renders a preview for links |
+| `reply_to` | no | quote a message: WAHA's full message id, e.g. `false_120363000000000000@g.us_AAAA…` |
 | `config_entry_id` | no | only needed with more than one WAHA configured |
 
 ### `waha.send_media`
@@ -75,8 +76,14 @@ the WAHA container**, not from your browser.
 | `filename` | yes | the name WhatsApp displays |
 | `mimetype` | no | decides how it is sent — see below |
 | `caption` | no | ignored for audio |
+| `reply_to` | no | quote a message: WAHA's full message id, as for `send_text` |
 | `session` | no | |
 | `config_entry_id` | no | |
+
+`reply_to` quotes an earlier message in the same chat. Pass WAHA's **full**
+message id — the `id` field of an incoming webhook payload, such as
+`false_120363000000000000@g.us_3EB0…` — not the shorter id a WhatsApp client
+shows. Both services pass it to WAHA unchanged.
 
 `mimetype` drives the routing, in Python rather than in a template:
 

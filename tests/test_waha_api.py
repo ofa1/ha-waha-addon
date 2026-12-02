@@ -15,6 +15,7 @@ Run directly:  python3 tests/test_waha_api.py
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 import pathlib
@@ -151,10 +152,75 @@ def test_payloads() -> None:
     )
 
 
+def test_reply_to() -> None:
+    """Quoting passes WAHA's full message id through as `reply_to`."""
+    quoted = "false_120363000000000000@g.us_AAAAAAAAAAAAAAAAAAAA"
+
+    for reply_to, want in [
+        (quoted, quoted),
+        (f"  {quoted}  ", quoted),
+        ("", None),
+        ("   ", None),
+        (None, None),
+    ]:
+        _, payload = api.build_media_payload(
+            session="s",
+            chat_id="c",
+            url="https://example.org/x.jpg",
+            mimetype="image/jpeg",
+            filename="x.jpg",
+            reply_to=reply_to,
+        )
+        check(
+            f"media reply_to {reply_to!r}",
+            payload.get("reply_to") == want,
+            repr(payload.get("reply_to")),
+        )
+
+    async def capture_text(**kwargs: object) -> dict[str, object]:
+        """Call async_send_text with a stubbed transport and return its body."""
+        client = api.WahaClient(None, "localhost", 3000, "key")
+        captured: dict[str, object] = {}
+
+        async def fake_request(
+            method: str,
+            path: str,
+            *,
+            json: dict[str, object] | None = None,
+            **_: object,
+        ) -> dict[str, bool]:
+            captured["method"] = method
+            captured["path"] = path
+            captured["json"] = json
+            return {"ok": True}
+
+        client._request = fake_request  # type: ignore[method-assign]
+        await client.async_send_text(**kwargs)
+        return captured
+
+    captured = asyncio.run(
+        capture_text(session="s", chat_id="c", text="hello", reply_to=f"  {quoted} ")
+    )
+    check(
+        "text reply_to is trimmed",
+        captured["json"].get("reply_to") == quoted,
+        repr(captured["json"]),
+    )
+    check("text still posts to sendText", captured["path"] == "/api/sendText")
+
+    captured = asyncio.run(capture_text(session="s", chat_id="c", text="hello"))
+    check(
+        "text omits absent reply_to",
+        "reply_to" not in captured["json"],
+        repr(captured["json"]),
+    )
+
+
 def main() -> int:
     """Run every check."""
     test_routing()
     test_payloads()
+    test_reply_to()
 
     print()
     if failures:
