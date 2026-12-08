@@ -23,9 +23,9 @@ import aiohttp
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT = aiohttp.ClientTimeout(total=30)
-# WAHA downloads the media itself before it answers, so a send of a large file
-# can legitimately sit here for a while.
-MEDIA_TIMEOUT = aiohttp.ClientTimeout(total=120)
+# WAHA downloads the media and converts audio to Opus before it answers, so a
+# send of a long recording or large video can legitimately sit here for minutes.
+MEDIA_TIMEOUT = aiohttp.ClientTimeout(total=600)
 
 TEXT_ENDPOINT = "sendText"
 
